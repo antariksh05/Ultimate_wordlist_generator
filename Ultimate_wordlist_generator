@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+
+"""Generate synthetic password-policy test data up to 100M entries with Professional UI & Combinatorial Logic."""
+
+import argparse
+import itertools
+import sys
+from pathlib import Path
+
+# ANSI Color Codes for Professional Terminal Look
+CYAN = "\033[96m"
+GREEN = "\033[92m"
+YELLOW = "\033[93m"
+RED = "\033[91m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+DEFAULT_OUTPUT = "password_policy_100m.txt"
+DEFAULT_LIMIT = 100000000  # Default set to 100 Million
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Generate up to 100M synthetic password-policy test cases."
+    )
+    parser.add_argument("--labels", nargs="+", default=[], help="Synthetic test labels")
+    parser.add_argument("--years", nargs="+", default=["2025", "2026"], help="Years to include")
+    parser.add_argument("--min-length", type=int, default=4)
+    parser.add_argument("--max-length", type=int, default=32)
+    parser.add_argument("--limit", type=int, default=DEFAULT_LIMIT)
+    parser.add_argument("--output", default=DEFAULT_OUTPUT)
+    return parser.parse_args()
+
+
+def print_banner():
+    banner = f"""
+{CYAN}╔═══════════════════════════════════════════════════════════════╗
+║          {BOLD}SAFE WORDLIST GENERATOR - 100M ULTRA EDITION{CYAN}         ║
+║          Synthetic Password-Policy Test Data Generator        ║
+╚═══════════════════════════════════════════════════════════════╝{RESET}
+"""
+    print(banner)
+
+
+def interactive_wizard():
+    print_banner()
+    print(f"{YELLOW}[*] Please enter information for massive combinatorial test generation:{RESET}")
+    print(f"{YELLOW}[*] (Press {BOLD}ENTER{RESET}{YELLOW} to skip any field)\n{RESET}")
+
+    labels = []
+    years = ["2025", "2026"]
+
+    # Section 1: Personal Details
+    print(f"{GREEN}--- [ 1. Personal Details ] ---{RESET}")
+    fname = input(f" {CYAN}├──{RESET} First Name              : ").strip()
+    if fname: labels.append(fname)
+
+    mname = input(f" {CYAN}├──{RESET} Middle Name             : ").strip()
+    if mname: labels.append(mname)
+
+    lname = input(f" {CYAN}├──{RESET} Last Name / Surname     : ").strip()
+    if lname: labels.append(lname)
+
+    nick = input(f" {CYAN}├──{RESET} Nickname                : ").strip()
+    if nick: labels.append(nick)
+
+    son = input(f" {CYAN}├──{RESET} Son's Name (space sep)  : ").strip()
+    if son: labels.extend(son.split())
+
+    daughter = input(f" {CYAN}├──{RESET} Daughter's Name (space) : ").strip()
+    if daughter: labels.extend(daughter.split())
+
+    partner = input(f" {CYAN}├──{RESET} Partner's Name          : ").strip()
+    if partner: labels.append(partner)
+
+    extra_names = input(f" {CYAN}└──{RESET} Extra Names (space sep) : ").strip()
+    if extra_names: labels.extend(extra_names.split())
+
+    print()
+    # Section 2: Organization & Places
+    print(f"{GREEN}--- [ 2. Organization & Places ] ---{RESET}")
+    company = input(f" {CYAN}├──{RESET} Company Name            : ").strip()
+    if company: labels.append(company)
+
+    city = input(f" {CYAN}├──{RESET} City / Place (space sep): ").strip()
+    if city: labels.extend(city.split())
+
+    extra_words = input(f" {CYAN}└──{RESET} Extra Words (space sep) : ").strip()
+    if extra_words: labels.extend(extra_words.split())
+
+    print()
+    # Section 3: Years & Birth Dates
+    print(f"{GREEN}--- [ 3. Years & Dates ] ---{RESET}")
+    custom_years = input(f" {CYAN}└──{RESET} Custom/Birth Years (e.g. 1998 2002 98 02) : ").strip()
+    if custom_years:
+        years.extend(custom_years.split())
+
+    print()
+    # Section 4: Numeric Groups
+    print(f"{GREEN}--- [ 4. Numeric Groups ] ---{RESET}")
+    num1 = input(f" {CYAN}├──{RESET} Extra Numbers Group 1   : ").strip()
+    if num1: labels.extend(num1.split())
+
+    num2 = input(f" {CYAN}├──{RESET} Extra Numbers Group 2   : ").strip()
+    if num2: labels.extend(num2.split())
+
+    num3 = input(f" {CYAN}├──{RESET} Extra Numbers Group 3   : ").strip()
+    if num3: labels.extend(num3.split())
+
+    print()
+    # Section 5: Output & Configuration
+    print(f"{GREEN}--- [ 5. Output & Constraints ] ---{RESET}")
+    output_file = input(f" {CYAN}├──{RESET} Output filename [{DEFAULT_OUTPUT}]: ").strip()
+    if not output_file:
+        output_file = DEFAULT_OUTPUT
+
+    limit_input = input(f" {CYAN}├──{RESET} Max limit [{DEFAULT_LIMIT:,}]: ").strip()
+    limit = int(limit_input) if limit_input.isdigit() else DEFAULT_LIMIT
+
+    min_len_input = input(f" {CYAN}├──{RESET} Min length [4]: ").strip()
+    min_length = int(min_len_input) if min_len_input.isdigit() else 4
+
+    max_len_input = input(f" {CYAN}├──{RESET} Max length [32]: ").strip()
+    max_length = int(max_len_input) if max_len_input.isdigit() else 32
+
+    years = list(dict.fromkeys(years))
+
+    return labels, years, output_file, limit, min_length, max_length
+
+
+def get_case_variants(text):
+    return {text, text.lower(), text.upper(), text.capitalize()}
+
+
+def generate_cases(labels, years, min_length, max_length, limit):
+    seen = set()
+    count = 0
+    symbols = ["!", "@", "#", "$", "_", "-"]
+
+    def is_valid(candidate):
+        nonlocal count
+        if not (min_length <= len(candidate) <= max_length):
+            return False
+        if candidate in seen:
+            return False
+        seen.add(candidate)
+        count += 1
+        return True
+
+    # 1. Single label variants
+    for label in labels:
+        for variant in get_case_variants(label):
+            candidates = [
+                f"TEST-{variant}",
+                f"CHECK-{variant}",
+                f"{variant}",
+                f"{variant}!",
+            ]
+            for yr in years:
+                candidates.extend([f"{variant}{yr}", f"{variant}-{yr}"])
+            for sym in symbols:
+                candidates.append(f"{variant}{sym}")
+            
+            for cand in candidates:
+                if is_valid(cand):
+                    yield cand
+                    if count >= limit:
+                        return
+
+    # 2. Multi-label Combinatorial Generation
+    if len(labels) > 1:
+        for r in range(2, len(labels) + 1):
+            for perm in itertools.permutations(labels, r):
+                for case_combo in itertools.product(*(get_case_variants(l) for l in perm)):
+                    for sep in ["", "_", "-", "."]:
+                        joined = sep.join(case_combo)
+                        variants_to_test = [joined]
+                        for yr in years:
+                            variants_to_test.append(f"{joined}{yr}")
+                            variants_to_test.append(f"{joined}-{yr}")
+                        for sym in symbols:
+                            variants_to_test.append(f"{joined}{sym}")
+
+                        for cand in variants_to_test:
+                            if is_valid(cand):
+                                yield cand
+                                if count >= limit:
+                                    return
+
+
+def main():
+    if len(sys.argv) == 1:
+        labels, years, output_name, limit, min_length, max_length = interactive_wizard()
+    else:
+        args = parse_args()
+        labels = args.labels
+        years = args.years
+        output_name = args.output
+        limit = args.limit
+        min_length = args.min_length
+        max_length = args.max_length
+
+    if min_length < 1:
+        raise SystemExit(f"{RED}[!] Error: --min-length must be positive.{RESET}")
+    if max_length < min_length:
+        raise SystemExit(f"{RED}[!] Error: --max-length must be >= --min-length.{RESET}")
+    if limit < 1:
+        raise SystemExit(f"{RED}[!] Error: --limit must be at least 1.{RESET}")
+
+    labels = list(dict.fromkeys(
+        label.strip() for label in labels if label.strip()
+    ))
+    if not labels:
+        raise SystemExit(f"{RED}[!] Error: provide at least one valid input label.{RESET}")
+
+    path = Path(output_name).expanduser()
+    written = 0
+
+    print(f"\n{CYAN}[*] Generating up to {limit:,} test cases into '{path}'...{RESET}")
+    print(f"{YELLOW}[*] Generating 100M entries may take some time. Please wait...{RESET}\n")
+
+    try:
+        with path.open("w", encoding="utf-8") as output:
+            for candidate in generate_cases(
+                labels,
+                years,
+                min_length,
+                max_length,
+                limit,
+            ):
+                output.write(candidate + "\n")
+                written += 1
+                if written % 5000000 == 0:
+                    print(f" {CYAN}[->] Progress: {written:,} / {limit:,} written...{RESET}")
+    except OSError as exc:
+        raise SystemExit(f"{RED}[!] Error writing output: {exc}{RESET}")
+
+    print(f"\n{GREEN}[+] Success! Unique test cases written: {written:,}{RESET}")
+    print(f"{GREEN}[+] Output file: {path.resolve()}{RESET}")
+
+
+if __name__ == "__main__":
+    main()
