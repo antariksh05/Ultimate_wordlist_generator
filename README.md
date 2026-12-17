@@ -15,15 +15,16 @@ Requirements
 
 Installation
 
+•
 git clone https://github.com/antariksh05/Ultimate_wordlist_generator.git
 
 
-cd Ultimate_wordlist_generator
+•cd Ultimate_wordlist_generator
 
 
 To run 
 
-python3 Ultimate_wordlist_generator
+•python3 Ultimate_wordlist_generator
 
 
 Usage
