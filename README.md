@@ -29,7 +29,11 @@ It provides customizable input fields and output constraints through an interact
 
 Terminal Interface
 
-<!-- Upload your screenshot to the screenshots folder before enabling this image -->"Terminal Interface" (screenshots/terminal-demo.webp)
+## 🖥️ Screenshots
+
+### Terminal Interface
+
+![Terminal Demo](IMG_20261217_130039.jpg)
 
 ⚙️ Requirements
 
