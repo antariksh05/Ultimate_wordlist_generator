@@ -29,11 +29,13 @@ It provides customizable input fields and output constraints through an interact
 
 Terminal Interface
 
+
 ## 🖥️ Screenshots
 
 ### Terminal Interface
 
 ![Terminal Demo](IMG_20261217_130039.jpg)
+
 
 ⚙️ Requirements
 
